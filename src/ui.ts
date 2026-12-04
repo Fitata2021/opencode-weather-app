@@ -1,3 +1,4 @@
+import { bold, cyan, yellow } from "./colors.ts";
 import { cityKey, type City, type Config, type Unit } from "./types.ts";
 
 const WIDTH = 40;
@@ -24,17 +25,18 @@ export function formatTemperature(value: number, unit: Unit): string {
 }
 
 export function renderMenu(config: Config): string {
-  return `
-${center("WEATHER CLI")}
-${"═".repeat(WIDTH)}
-  1. Clima de ciudad default
-  2. Clima de todas las ciudades (${config.cities.length})
-  3. Buscar y agregar ciudad
-  4. Eliminar ciudad
-  5. Establecer ciudad default
-  8. Ajustes (${unitSymbol(config.unit)})
-  9. Salir
-${"═".repeat(WIDTH)}`;
+  const separator = cyan("═".repeat(WIDTH));
+  const options = [
+    "1. Clima de ciudad default",
+    `2. Clima de todas las ciudades (${config.cities.length})`,
+    "3. Buscar y agregar ciudad",
+    "4. Eliminar ciudad",
+    "5. Establecer ciudad default",
+    `8. Ajustes (${unitSymbol(config.unit)})`,
+    "9. Salir",
+  ].map((option) => cyan(`  ${option}`));
+
+  return ["", cyan(bold(center("WEATHER CLI"))), separator, ...options, separator].join("\n");
 }
 
 export function renderCities(config: Config): string {
@@ -47,10 +49,13 @@ export function renderCities(config: Config): string {
 }
 
 export function renderWeather(city: City, temperature: number, unit: Unit): string {
-  const line = "─".repeat(WIDTH);
-  return [line, `  ${cityLabel(city)}`, `  ${formatTemperature(temperature, unit)}`, line].join(
-    "\n",
-  );
+  const line = cyan("─".repeat(WIDTH));
+  return [
+    line,
+    `  ${cyan(cityLabel(city))}`,
+    `  ${yellow(formatTemperature(temperature, unit))}`,
+    line,
+  ].join("\n");
 }
 
 function center(text: string): string {

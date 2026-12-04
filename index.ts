@@ -1,4 +1,5 @@
 import { getCurrentTemperature, searchCity, WeatherError } from "./src/api.ts";
+import { cyan, green, red, yellow } from "./src/colors.ts";
 import { loadConfig, saveConfig } from "./src/storage.ts";
 import { cityKey, type Config } from "./src/types.ts";
 import {
@@ -18,7 +19,7 @@ async function main(): Promise<void> {
   while (running) {
     console.clear();
     console.log(renderMenu(config));
-    const choice = ask("  Selecciona una opción: ");
+    const choice = ask(cyan("  Selecciona una opción: "));
     running = await handleChoice(choice, config);
   }
 }
@@ -29,7 +30,7 @@ async function handleChoice(choice: string, config: Config): Promise<boolean> {
   try {
     await runAction(choice, config);
   } catch (error) {
-    console.log(`\n  ${errorMessage(error)}`);
+    logLine(errorMessage(error), red);
     pause();
   }
   return true;
@@ -56,7 +57,7 @@ async function runAction(choice: string, config: Config): Promise<void> {
       await toggleUnit(config);
       return;
     default:
-      console.log("\n  Opción inválida.");
+      logLine("Opción inválida.", red);
       pause();
   }
 }
@@ -64,7 +65,7 @@ async function runAction(choice: string, config: Config): Promise<void> {
 async function showDefaultWeather(config: Config): Promise<void> {
   const city = config.cities.find((saved) => cityKey(saved) === config.defaultCityKey);
   if (!city) {
-    console.log("\n  No hay ciudad default. Agregá una con la opción 3.");
+    logLine("No hay ciudad default. Agregá una con la opción 3.", yellow);
     pause();
     return;
   }
@@ -76,7 +77,7 @@ async function showDefaultWeather(config: Config): Promise<void> {
 
 async function showAllWeather(config: Config): Promise<void> {
   if (config.cities.length === 0) {
-    console.log("\n  Todavía no hay ciudades registradas.");
+    logLine("Todavía no hay ciudades registradas.", yellow);
     pause();
     return;
   }
@@ -86,7 +87,7 @@ async function showAllWeather(config: Config): Promise<void> {
       const temperature = await getCurrentTemperature(city, config.unit);
       console.log(`\n${renderWeather(city, temperature, config.unit)}`);
     } catch (error) {
-      console.log(`\n  ${cityLabel(city)}: ${errorMessage(error)}`);
+      logLine(`${cityLabel(city)}: ${errorMessage(error)}`, red);
     }
   }
 
@@ -96,21 +97,21 @@ async function showAllWeather(config: Config): Promise<void> {
 async function addCity(config: Config): Promise<void> {
   const name = ask("  Nombre de la ciudad: ");
   if (!name) {
-    console.log("\n  Ingresá un nombre de ciudad.");
+    logLine("Ingresá un nombre de ciudad.", yellow);
     pause();
     return;
   }
 
   const city = await searchCity(name);
   if (!city) {
-    console.log(`\n  No se encontró "${name}".`);
+    logLine(`No se encontró "${name}".`, red);
     pause();
     return;
   }
 
   const key = cityKey(city);
   if (config.cities.some((saved) => cityKey(saved) === key)) {
-    console.log(`\n  ${cityLabel(city)} ya está registrada.`);
+    logLine(`${cityLabel(city)} ya está registrada.`, yellow);
     pause();
     return;
   }
@@ -120,13 +121,13 @@ async function addCity(config: Config): Promise<void> {
   if (isDefault) config.defaultCityKey = key;
   await saveConfig(config);
 
-  console.log(`\n  ${cityLabel(city)} agregada${isDefault ? " como ciudad default" : ""}.`);
+  logLine(`${cityLabel(city)} agregada${isDefault ? " como ciudad default" : ""}.`, green);
   pause();
 }
 
 async function removeCity(config: Config): Promise<void> {
   if (config.cities.length === 0) {
-    console.log("\n  Todavía no hay ciudades registradas.");
+    logLine("Todavía no hay ciudades registradas.", yellow);
     pause();
     return;
   }
@@ -135,7 +136,7 @@ async function removeCity(config: Config): Promise<void> {
   const index = pickIndex(config.cities.length, ask("\n  Número de ciudad a eliminar: "));
   const removed = index === null ? undefined : config.cities.splice(index, 1)[0];
   if (!removed) {
-    console.log("\n  Selección inválida.");
+    logLine("Selección inválida.", red);
     pause();
     return;
   }
@@ -146,13 +147,13 @@ async function removeCity(config: Config): Promise<void> {
   }
   await saveConfig(config);
 
-  console.log(`\n  ${cityLabel(removed)} eliminada.`);
+  logLine(`${cityLabel(removed)} eliminada.`, green);
   pause();
 }
 
 async function setDefaultCity(config: Config): Promise<void> {
   if (config.cities.length === 0) {
-    console.log("\n  Todavía no hay ciudades registradas.");
+    logLine("Todavía no hay ciudades registradas.", yellow);
     pause();
     return;
   }
@@ -161,7 +162,7 @@ async function setDefaultCity(config: Config): Promise<void> {
   const index = pickIndex(config.cities.length, ask("\n  Número de ciudad default: "));
   const city = index === null ? undefined : config.cities[index];
   if (!city) {
-    console.log("\n  Selección inválida.");
+    logLine("Selección inválida.", red);
     pause();
     return;
   }
@@ -169,7 +170,7 @@ async function setDefaultCity(config: Config): Promise<void> {
   config.defaultCityKey = cityKey(city);
   await saveConfig(config);
 
-  console.log(`\n  Ciudad default: ${cityLabel(city)}.`);
+  logLine(`Ciudad default: ${cityLabel(city)}.`, green);
   pause();
 }
 
@@ -177,7 +178,7 @@ async function toggleUnit(config: Config): Promise<void> {
   config.unit = config.unit === "celsius" ? "fahrenheit" : "celsius";
   await saveConfig(config);
 
-  console.log(`\n  Unidad cambiada a ${unitSymbol(config.unit)}.`);
+  logLine(`Unidad cambiada a ${unitSymbol(config.unit)}.`, green);
   pause();
 }
 
@@ -187,12 +188,16 @@ function pickIndex(count: number, input: string): number | null {
   return index >= 0 && index < count ? index : null;
 }
 
+function logLine(message: string, paint: (text: string) => string): void {
+  console.log(`\n  ${paint(message)}`);
+}
+
 function errorMessage(error: unknown): string {
   if (error instanceof WeatherError) return error.message;
   return "Ocurrió un error inesperado.";
 }
 
 main().catch((error) => {
-  console.error(`\n  ${errorMessage(error)}`);
+  console.error(`\n  ${red(errorMessage(error))}`);
   process.exitCode = 1;
 });
