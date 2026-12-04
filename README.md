@@ -5,6 +5,7 @@ Opciones:
 Ingresar el nombre de una ciudad.
 Guardar la ciudad por defecto.
 Registrar varias otras ciudades para buscar el clima en esas otras ciudades.
+Listar todas las ciudades guardadas.
 Ver el pronóstico de los próximos 7 días de todas las ciudades.
 Stack
 Bun.js
@@ -28,6 +29,7 @@ Esta es la apariencia que deseamos crear
   4. Eliminar ciudad
   5. Establecer ciudad default
   6. Pronóstico 7 días (todas)
+  7. Listar ciudades
   8. Ajustes (°C)
   9. Salir
 ════════════════════════════════════════

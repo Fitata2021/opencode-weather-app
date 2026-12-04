@@ -1,12 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import {
-  cityLabel,
-  formatDayLabel,
-  formatTemperature,
-  renderForecast,
-  renderMenu,
-} from "../src/ui.ts";
-import type { Config } from "../src/types.ts";
+import { renderMenu } from "../src/presentation/menu.ts";
+import { renderForecast } from "../src/presentation/output.ts";
+import type { Config } from "../src/types/Config.ts";
+import { cityLabel, formatDayLabel, formatTemperature } from "../src/utils/format.ts";
 
 const config: Config = {
   defaultCityKey: "45.4,-75.7",
@@ -20,6 +16,7 @@ describe("renderMenu", () => {
 
     expect(menu).toContain("Clima de todas las ciudades (1)");
     expect(menu).toContain("6. Pronóstico 7 días");
+    expect(menu).toContain("7. Listar ciudades");
     expect(menu).toContain("Ajustes (°C)");
     expect(menu).toContain("9. Salir");
   });

@@ -1,12 +1,12 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { cityKey, type City, type Config, type Unit } from "./types.ts";
+import type { City } from "../types/City.ts";
+import { cityKey } from "../types/City.ts";
+import type { Config } from "../types/Config.ts";
+import type { Unit } from "../types/Weather.ts";
+import { CONFIG_DIR, CONFIG_FILE } from "../utils/constants.ts";
 
-const DEFAULT_DIR = join(homedir(), ".weather-cli");
-const CONFIG_FILE = "config.json";
-
-export function configPath(baseDir = DEFAULT_DIR): string {
+export function configPath(baseDir = CONFIG_DIR): string {
   return join(baseDir, CONFIG_FILE);
 }
 

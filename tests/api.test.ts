@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
-import { getCurrentTemperature, getDailyForecast, searchCity, WeatherError } from "../src/api.ts";
+import { searchCity } from "../src/api/geocoding.ts";
+import { WeatherError } from "../src/api/http.ts";
+import { getCurrentTemperature, getDailyForecast } from "../src/api/weather.ts";
 
 type FetchArgs = Parameters<typeof fetch>;
 type RequestInput = FetchArgs[0];
