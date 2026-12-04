@@ -1,4 +1,4 @@
-import { getCurrentTemperature, searchCity, WeatherError } from "./src/api.ts";
+import { getCurrentTemperature, getDailyForecast, searchCity, WeatherError } from "./src/api.ts";
 import { cyan, green, red, yellow } from "./src/colors.ts";
 import { loadConfig, saveConfig } from "./src/storage.ts";
 import { cityKey, type Config } from "./src/types.ts";
@@ -7,6 +7,7 @@ import {
   cityLabel,
   pause,
   renderCities,
+  renderForecast,
   renderMenu,
   renderWeather,
   unitSymbol,
@@ -53,6 +54,9 @@ async function runAction(choice: string, config: Config): Promise<void> {
     case "5":
       await setDefaultCity(config);
       return;
+    case "6":
+      await showAllForecasts(config);
+      return;
     case "8":
       await toggleUnit(config);
       return;
@@ -86,6 +90,25 @@ async function showAllWeather(config: Config): Promise<void> {
     try {
       const temperature = await getCurrentTemperature(city, config.unit);
       console.log(`\n${renderWeather(city, temperature, config.unit)}`);
+    } catch (error) {
+      logLine(`${cityLabel(city)}: ${errorMessage(error)}`, red);
+    }
+  }
+
+  pause();
+}
+
+async function showAllForecasts(config: Config): Promise<void> {
+  if (config.cities.length === 0) {
+    logLine("Todavía no hay ciudades registradas.", yellow);
+    pause();
+    return;
+  }
+
+  for (const city of config.cities) {
+    try {
+      const days = await getDailyForecast(city, config.unit);
+      console.log(`\n${renderForecast(city, days, config.unit)}`);
     } catch (error) {
       logLine(`${cityLabel(city)}: ${errorMessage(error)}`, red);
     }

@@ -25,8 +25,9 @@ bun run build        # compiles weather.exe via bun build --compile
 
 - User-facing strings are Spanish; code identifiers are English.
 - Imports need the `.ts` extension; type-only imports use `import type` (`verbatimModuleSyntax`).
-- Menu keeps the README mockup exactly: options `1-5, 8, 9` (no 6/7).
+- Menu keeps the README mockup exactly: options `1-6, 8, 9` (no 7).
 - City identity is `cityKey()` = `"lat,lon"`; no ids or database.
 - Use Bun's global `prompt()` for input. `node:readline/promises` drops buffered lines when stdin is piped/redirected, so the app exits early in non-interactive runs.
 - Weather flow: geocoding (`count=1&language=es`) → lat/lon → `/v1/forecast?current=temperature_2m&temperature_unit=`.
+- Forecast flow: same lat/lon → `/v1/forecast?daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`.
 - Tests replace `globalThis.fetch`; cast fakes with `as unknown as typeof fetch` (Bun's fetch includes `preconnect`).

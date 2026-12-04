@@ -14,6 +14,12 @@ export interface Config {
   unit: Unit;
 }
 
+export interface DailyForecast {
+  date: string;
+  maxTemperature: number;
+  minTemperature: number;
+}
+
 // Clave estable para identificar ciudades sin depender de un id externo.
 export function cityKey(city: City): string {
   return `${city.latitude},${city.longitude}`;

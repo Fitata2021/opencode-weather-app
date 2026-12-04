@@ -1,5 +1,5 @@
 import { bold, cyan, yellow } from "./colors.ts";
-import { cityKey, type City, type Config, type Unit } from "./types.ts";
+import { cityKey, type City, type Config, type DailyForecast, type Unit } from "./types.ts";
 
 const WIDTH = 40;
 
@@ -32,6 +32,7 @@ export function renderMenu(config: Config): string {
     "3. Buscar y agregar ciudad",
     "4. Eliminar ciudad",
     "5. Establecer ciudad default",
+    "6. Pronóstico 7 días (todas)",
     `8. Ajustes (${unitSymbol(config.unit)})`,
     "9. Salir",
   ].map((option) => cyan(`  ${option}`));
@@ -49,13 +50,43 @@ export function renderCities(config: Config): string {
 }
 
 export function renderWeather(city: City, temperature: number, unit: Unit): string {
-  const line = cyan("─".repeat(WIDTH));
+  const line = divider();
   return [
     line,
     `  ${cyan(cityLabel(city))}`,
     `  ${yellow(formatTemperature(temperature, unit))}`,
     line,
   ].join("\n");
+}
+
+const DAY_FORMAT = new Intl.DateTimeFormat("es", {
+  weekday: "short",
+  day: "2-digit",
+  month: "2-digit",
+  timeZone: "UTC",
+});
+
+export function formatDayLabel(date: string): string {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return DAY_FORMAT.format(parsed).replace(/[.,]/g, "");
+}
+
+export function renderForecast(city: City, days: DailyForecast[], unit: Unit): string {
+  const line = divider();
+  const header = `  ${"Día".padEnd(10)}${"Máx".padStart(7)}${"Mín".padStart(9)}`;
+  const rows = days.map((day) => {
+    const label = formatDayLabel(day.date).padEnd(10);
+    const max = formatTemperature(day.maxTemperature, unit).padStart(7);
+    const min = formatTemperature(day.minTemperature, unit).padStart(9);
+    return `  ${cyan(label)}${yellow(max)}${yellow(min)}`;
+  });
+
+  return [line, `  ${cyan(cityLabel(city))}`, line, cyan(header), ...rows, line].join("\n");
+}
+
+function divider(): string {
+  return cyan("─".repeat(WIDTH));
 }
 
 function center(text: string): string {

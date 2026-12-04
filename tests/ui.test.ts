@@ -1,5 +1,11 @@
 import { describe, expect, it } from "bun:test";
-import { cityLabel, formatTemperature, renderMenu } from "../src/ui.ts";
+import {
+  cityLabel,
+  formatDayLabel,
+  formatTemperature,
+  renderForecast,
+  renderMenu,
+} from "../src/ui.ts";
 import type { Config } from "../src/types.ts";
 
 const config: Config = {
@@ -13,6 +19,7 @@ describe("renderMenu", () => {
     const menu = renderMenu(config);
 
     expect(menu).toContain("Clima de todas las ciudades (1)");
+    expect(menu).toContain("6. Pronóstico 7 días");
     expect(menu).toContain("Ajustes (°C)");
     expect(menu).toContain("9. Salir");
   });
@@ -29,5 +36,27 @@ describe("cityLabel", () => {
   it("incluye región y país cuando existen", () => {
     expect(cityLabel(config.cities[0]!)).toBe("Ottawa (Ontario, CA)");
     expect(cityLabel({ name: "Rota", latitude: 36.6, longitude: -6.4 })).toBe("Rota");
+  });
+});
+
+describe("renderForecast", () => {
+  it("muestra los días con máximas y mínimas", () => {
+    const forecast = renderForecast(
+      config.cities[0]!,
+      [{ date: "2026-12-04", maxTemperature: 12.3, minTemperature: 3.4 }],
+      "celsius",
+    );
+
+    expect(forecast).toContain("Ottawa (Ontario, CA)");
+    expect(forecast).toContain("04/12");
+    expect(forecast).toContain("12.3 °C");
+    expect(forecast).toContain("3.4 °C");
+  });
+});
+
+describe("formatDayLabel", () => {
+  it("formatea la fecha en español y respeta fechas inválidas", () => {
+    expect(formatDayLabel("2026-12-04")).toContain("04/12");
+    expect(formatDayLabel("no-es-fecha")).toBe("no-es-fecha");
   });
 });
