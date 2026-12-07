@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { cyan, red, supportsColor } from "../src/utils/colors.ts";
+import { cyan, red, supportsColor } from "../../src/utils/colors.ts";
 
 describe("supportsColor", () => {
   it("desactiva el color sin TTY, con NO_COLOR o con TERM=dumb", () => {

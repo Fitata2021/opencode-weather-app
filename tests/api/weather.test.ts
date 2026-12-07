@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test";
-import { searchCity } from "../src/api/geocoding.ts";
-import { WeatherError } from "../src/api/http.ts";
-import { getCurrentTemperature, getDailyForecast } from "../src/api/weather.ts";
+import { WeatherError } from "../../src/api/http.ts";
+import { getCurrentTemperature, getDailyForecast } from "../../src/api/weather.ts";
 
 type FetchArgs = Parameters<typeof fetch>;
 type RequestInput = FetchArgs[0];
@@ -21,78 +20,6 @@ function stubFetch(body: unknown, status = 200, contentType = "application/json"
 
   globalThis.fetch = fake as unknown as typeof fetch;
 }
-
-describe("searchCity", () => {
-  it("construye la URL de geocoding y mapea el primer resultado", async () => {
-    let requested = "";
-    const fake = async (input: RequestInput) => {
-      requested = String(input);
-      return Response.json({
-        results: [
-          {
-            name: "Ottawa",
-            latitude: 45.41117,
-            longitude: -75.69812,
-            admin1: "Ontario",
-            country_code: "CA",
-          },
-        ],
-      });
-    };
-    globalThis.fetch = fake as unknown as typeof fetch;
-
-    const city = await searchCity("  Ottawa  ");
-    const url = new URL(requested);
-
-    expect(url.searchParams.get("name")).toBe("Ottawa");
-    expect(url.searchParams.get("count")).toBe("1");
-    expect(url.searchParams.get("language")).toBe("es");
-    expect(url.searchParams.get("format")).toBe("json");
-    expect(city).toEqual({
-      name: "Ottawa",
-      latitude: 45.41117,
-      longitude: -75.69812,
-      admin1: "Ontario",
-      countryCode: "CA",
-    });
-  });
-
-  it("devuelve null cuando no hay resultados", async () => {
-    stubFetch({});
-    expect(await searchCity("CiudadInexistente")).toBeNull();
-  });
-
-  it("rechaza nombres vacíos sin llamar a la API", async () => {
-    let calls = 0;
-    const fake = async () => {
-      calls += 1;
-      return Response.json({});
-    };
-    globalThis.fetch = fake as unknown as typeof fetch;
-
-    await expect(searchCity("   ")).rejects.toThrow(WeatherError);
-    expect(calls).toBe(0);
-  });
-
-  it("rechaza respuestas con estado HTTP inválido", async () => {
-    stubFetch({ error: true }, 500);
-    await expect(searchCity("Ottawa")).rejects.toThrow(WeatherError);
-  });
-
-  it("rechaza fallas de red", async () => {
-    const fake = async (): Promise<Response> => {
-      throw new Error("network down");
-    };
-    globalThis.fetch = fake as unknown as typeof fetch;
-
-    await expect(searchCity("Ottawa")).rejects.toThrow(WeatherError);
-  });
-
-  it("rechaza respuestas que no son JSON", async () => {
-    stubFetch("no es json", 200, "text/plain");
-    await expect(searchCity("Ottawa")).rejects.toThrow(WeatherError);
-  });
-});
 
 describe("getCurrentTemperature", () => {
   const city = { name: "Ottawa", latitude: 45.41117, longitude: -75.69812 };

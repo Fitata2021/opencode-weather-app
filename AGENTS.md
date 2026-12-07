@@ -7,10 +7,10 @@ Weather CLI in Bun + TypeScript: console menu, Open-Meteo data, state persisted 
 ```bash
 bun install
 bun run dev          # run the CLI
-bun test             # all tests (bun:test)
-bun test tests/api.test.ts   # single file
+bun test             # all tests (bun:test), preload aísla el home en tests/setup.ts
+bun test tests/api/geocoding.test.ts   # single file
 bun run typecheck    # bun check (Bun's native checker, not tsc)
-bun run build        # compiles weather.exe via bun build --compile
+bun run build        # bun test && bun build --compile (no compila si falla un test)
 ```
 
 ## Layout
@@ -22,7 +22,7 @@ bun run build        # compiles weather.exe via bun build --compile
 - `src/types/` — shared types (`City`, `Config`, `Weather`, `MenuOption`).
 - `src/api/` — `http` (`WeatherError`, `request`), `geocoding` (`searchCity`), `weather` (current + daily).
 - `src/utils/` — colors, formatting, and constants.
-- `tests/` — API, storage, UI, and color tests.
+- `tests/` — mirrors `src/` by folder and module (`actions/`, `api/`, `presentation/`, `storage/`, `types/`, `utils/`). `tests/setup.ts` (preload in `bunfig.toml`) redirects `HOME`/`USERPROFILE` to a temp dir so tests never touch the real `~/.weather-cli`.
 
 ## Conventions
 
