@@ -4,9 +4,9 @@ import type { City } from "../types/City.ts";
 import { cityKey } from "../types/City.ts";
 import type { Config } from "../types/Config.ts";
 import type { Unit } from "../types/Weather.ts";
-import { CONFIG_DIR, CONFIG_FILE } from "../utils/constants.ts";
+import { CONFIG_FILE, configDir } from "../utils/constants.ts";
 
-export function configPath(baseDir = CONFIG_DIR): string {
+export function configPath(baseDir = configDir()): string {
   return join(baseDir, CONFIG_FILE);
 }
 
