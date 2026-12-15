@@ -61,9 +61,6 @@ jobs:
             artifact: weather-windows-x64.exe
             binary: weather.exe
     runs-on: ${{ matrix.os }}
-    env:
-      # Aisla el home de los tests en CI; los tests tambien lo fuerzan via preload.
-      WEATHER_CLI_HOME: ${{ runner.temp }}/weather-cli-test-home
     steps:
       - uses: actions/checkout@v4
 
@@ -75,6 +72,9 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build binary
+        env:
+          # Aisla el home de los tests en CI; los tests tambien lo fuerzan via preload.
+          WEATHER_CLI_HOME: ${{ runner.temp }}/weather-cli-test-home
         run: bun run build
 
       - name: Rename binary
