@@ -7,8 +7,11 @@ const g = globalThis as Record<string, unknown>;
 
 // Preload de bun test: redirige el home antes de importar src, para que las
 // acciones escriban en un directorio temporal y nunca en ~/.weather-cli real.
+const existing = g[key];
 export const testHome =
-  (g[key] as string | undefined) ?? mkdtempSync(join(tmpdir(), "weather-cli-home-"));
+  typeof existing === "string" && existing.length > 0
+    ? existing
+    : mkdtempSync(join(tmpdir(), "weather-cli-home-"));
 
 function applyTestHome(): void {
   g[key] = testHome;

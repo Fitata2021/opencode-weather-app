@@ -9,7 +9,7 @@ export const CONFIG_FILE = "config.json";
 export function configDir(): string {
   const globalOverride = (globalThis as Record<string, unknown>).__WEATHER_CLI_TEST_HOME__;
   const override =
-    process.env.WEATHER_CLI_HOME ?? (typeof globalOverride === "string" ? globalOverride : undefined);
+    process.env.WEATHER_CLI_HOME || (typeof globalOverride === "string" ? globalOverride : undefined);
   if (override) return join(override, ".weather-cli");
 
   const envHome = process.platform === "win32" ? process.env.USERPROFILE : process.env.HOME;

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { testHome } from "../setup.ts";
 import { rm } from "node:fs/promises";
 import { getWeather } from "../../src/actions/getWeather.ts";
 import { configPath } from "../../src/storage/configStorage.ts";
 import type { City } from "../../src/types/City.ts";
 import { cityKey } from "../../src/types/City.ts";
 import type { Config } from "../../src/types/Config.ts";
-import { testHome } from "../setup.ts";
 
 const ottawa: City = { name: "Ottawa", latitude: 45.4, longitude: -75.7, admin1: "Ontario", countryCode: "CA" };
 

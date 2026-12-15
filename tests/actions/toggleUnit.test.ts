@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { testHome } from "../setup.ts";
 import { rm } from "node:fs/promises";
 import { toggleUnit } from "../../src/actions/toggleUnit.ts";
 import { configPath, loadConfig } from "../../src/storage/configStorage.ts";
 import type { Config } from "../../src/types/Config.ts";
-import { testHome } from "../setup.ts";
 
 const realLog = console.log;
 let logs: string[] = [];
