@@ -16,6 +16,7 @@ const realLog = console.log;
 let logs: string[] = [];
 
 beforeEach(async () => {
+  process.env.WEATHER_CLI_HOME = testHome;
   const path = configPath();
   if (!path.startsWith(testHome)) {
     throw new Error(`El home de tests no está aislado: ${path}`);
