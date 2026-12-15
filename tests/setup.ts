@@ -6,6 +6,7 @@ import { join } from "node:path";
 // acciones escriban en un directorio temporal y nunca en ~/.weather-cli real.
 export const testHome = mkdtempSync(join(tmpdir(), "weather-cli-home-"));
 
+process.env.WEATHER_CLI_HOME = testHome;
 process.env.USERPROFILE = testHome;
 process.env.HOME = testHome;
 
