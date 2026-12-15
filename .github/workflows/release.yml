@@ -62,7 +62,7 @@ jobs:
             binary: weather.exe
     runs-on: ${{ matrix.os }}
     env:
-      # Aísla el home de los tests en CI; los tests también lo fuerzan vía preload.
+      # Aisla el home de los tests en CI; los tests tambien lo fuerzan via preload.
       WEATHER_CLI_HOME: ${{ runner.temp }}/weather-cli-test-home
     steps:
       - uses: actions/checkout@v4
